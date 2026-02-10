@@ -24,46 +24,36 @@ This project follows clean architecture principles:
 - `POST /wallets` - Create a new wallet
 - `GET /wallets/:user_id/balance` - Get wallet balance
 - `POST /wallets/:user_id/withdraw` - Withdraw funds
-- `GET /wallets/:user_id/transactions` - Get transaction history
+- `GET /wallets/:user_id/transactions` - Get transaction history (in development)
 
 ## Setup
 
 1. Clone the repository
-2. Copy `.env.example` to `.env` and configure your database settings
-3. Run database migrations
-4. Start the server
+2. Install Go dependencies:
+   ```bash
+   go mod tidy
+   ```
+3. Copy `.env.example` to `.env` and configure your database settings
+4. Run database migrations:
+   ```bash
+   go run cmd/api/main.go
+   ```
+5. Start the server:
+   ```bash
+   go run cmd/api/main.go
+   ```
 
 ## Running Migrations
 
 The application uses GORM's automatic migration feature. Migrations are run automatically when the server starts:
 
 ```bash
-go run main.go
+go run cmd/api/main.go
 ```
 
-Alternatively, you can run migrations using the separate migration script:
-
-```bash
-go run migrate.go
-```
-
-Or you can create a migration command in your main application:
-
-```go
-// Add this to your main.go or create a separate command
-func runMigrations() {
-    cfg := config.LoadConfig()
-    db := database.NewMySQLConnection(cfg.Database)
-    defer db.Close()
-
-    err := db.GetDB().AutoMigrate(&entity.User{}, &entity.Transaction{})
-    if err != nil {
-        panic("Failed to run migrations")
-    }
-    
-    println("Migrations completed successfully!")
-}
-```
+The database schema is defined in `db/migrations/001_init.sql` and includes:
+- `users` table: Stores user information and wallet balance
+- `transactions` table: Stores transaction history
 
 ## Database
 
@@ -72,6 +62,13 @@ The application uses MySQL database with the following tables:
 - `users`: Stores user information and wallet balance
 - `transactions`: Stores transaction history
 
+## Testing
+
+To run tests:
+```bash
+go test ./...
+```
+
 ## Dependencies
 
 - Echo framework for HTTP server
@@ -79,3 +76,15 @@ The application uses MySQL database with the following tables:
 - UUID for generating unique identifiers
 - Validator for request validation
 - Godotenv for environment variable management
+
+## Project Structure
+
+```
+internal/
+├── entity/           # Domain entities
+├── dto/             # Data transfer objects
+├── service/         # Business logic
+├── repository/      # Data access layer
+├── http/            # HTTP handlers and server
+└── shared/          # Shared utilities and constants
+```
